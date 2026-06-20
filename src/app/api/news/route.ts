@@ -27,7 +27,7 @@ export async function GET(req: NextRequest) {
 
     const [rows] = await pool.execute(
       `SELECT id, slug, title, excerpt, category, author, thumbnail_url,
-              related_device_slug, related_brand, published_at, is_featured, views
+              related_brand, published_at, is_featured, views
        FROM news_articles WHERE ${where.join(" AND ")}
        ORDER BY is_featured DESC, published_at DESC
        LIMIT ? OFFSET ?`,
@@ -45,14 +45,14 @@ export async function POST(req: Request) {
   try {
     const body = await req.json();
     const { slug, title, excerpt, content, category, author, thumbnail_url,
-      related_device_slug, related_brand, is_featured } = body;
+      related_brand, is_featured } = body;
     if (!slug || !title) return NextResponse.json({ error: "slug and title required" }, { status: 400 });
     await pool.execute(
-      `INSERT INTO news_articles (slug,title,excerpt,content,category,author,thumbnail_url,related_device_slug,related_brand,is_featured)
-       VALUES (?,?,?,?,?,?,?,?,?,?)
-       ON DUPLICATE KEY UPDATE title=VALUES(title),excerpt=VALUES(excerpt),updated_at=NOW()`,
+      `INSERT INTO news_articles (slug,title,excerpt,content,category,author,thumbnail_url,related_brand,is_featured)
+       VALUES (?,?,?,?,?,?,?,?,?)
+       ON DUPLICATE KEY UPDATE title=VALUES(title),excerpt=VALUES(excerpt)`,
       [slug, title, excerpt||null, content||null, category||'news', author||'Editorial Team',
-       thumbnail_url||null, related_device_slug||null, related_brand||null, is_featured?1:0]
+       thumbnail_url||null, related_brand||null, is_featured?1:0]
     );
     return NextResponse.json({ ok: true });
   } catch (err) {

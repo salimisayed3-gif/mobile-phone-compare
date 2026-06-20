@@ -52,11 +52,11 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
               ds.os, ds.network, ds.nfc, ds.usb, ds.bluetooth, ds.wlan,
               ds.colors, ds.weight, ds.dimensions, ds.sim, ds.sensors,
               ds.announced, ds.status, ds.popularity, ds.fans, ds.rating, ds.full_specs_json,
-              GROUP_CONCAT(dp.url ORDER BY dp.position SEPARATOR '|||') AS pic_urls
+              (SELECT GROUP_CONCAT(dp2.url, '|||') FROM device_pictures dp2
+               WHERE dp2.device_id = d.id) AS pic_urls
        FROM devices d
        JOIN brands b ON b.id = d.brand_id
        LEFT JOIN device_specs ds ON ds.device_id = d.id
-       LEFT JOIN device_pictures dp ON dp.device_id = d.id
        WHERE d.gsmarena_url = ?
        GROUP BY d.id, ds.id`,
       [url]

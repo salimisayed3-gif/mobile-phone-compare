@@ -5,6 +5,7 @@ from loguru import logger
 import time
 import json
 import re
+import random
 from typing import Dict, List, Optional
 import os
 import db
@@ -13,32 +14,60 @@ import db
 class GSMArenaScraper:
     def __init__(self):
         self.base_url = "https://www.gsmarena.com/"
-        self.headers = {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        self.user_agents = [
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Safari/605.1.15",
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:109.0) Gecko/20100101 Firefox/115.0",
+            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/115.0.0.0 Safari/537.36"
+        ]
+        self.proxies = []
+        proxies_env = os.getenv("PROXIES", "")
+        if proxies_env:
+            self.proxies = [p.strip() for p in proxies_env.split(",") if p.strip()]
+            logger.info(f"Loaded {len(self.proxies)} proxies from PROXIES env var")
+
+        self.brands_file = 'brands_devices.csv'
+        self.specs_file = 'device_specifications.csv'
+        self.last_request_time = 0
+        self.min_request_interval = 8 # Increased from 3 to 8
+        self.max_retries = 3
+        logger.add("debug.log", rotation="100 MB", level="INFO", enqueue=True)
+
+    def _get_headers(self):
+        return {
+            "User-Agent": random.choice(self.user_agents),
             "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
             "Accept-Language": "en-US,en;q=0.5",
             "Accept-Encoding": "gzip, deflate",
             "Connection": "keep-alive",
         }
-        self.brands_file = 'brands_devices.csv'
-        self.specs_file = 'device_specifications.csv'
-        self.last_request_time = 0
-        self.min_request_interval = 3
-        self.max_retries = 3
-        logger.add("debug.log", rotation="100 MB", level="INFO", enqueue=True)
 
     def _make_request(self, url: str) -> Optional[requests.Response]:
-        """Rate-limited request with retry and backoff."""
+        """Rate-limited request with retry, backoff, and proxy rotation."""
         for attempt in range(self.max_retries):
+            # Enforce delay with random jitter
             elapsed = time.time() - self.last_request_time
-            if elapsed < self.min_request_interval:
-                time.sleep(self.min_request_interval - elapsed)
+            jitter = random.uniform(1.0, 3.0)
+            required_wait = self.min_request_interval + jitter
+            if elapsed < required_wait:
+                time.sleep(required_wait - elapsed)
+            
+            headers = self._get_headers()
+            proxy_dict = None
+            if self.proxies:
+                proxy_url = random.choice(self.proxies)
+                proxy_dict = {"http": proxy_url, "https": proxy_url}
+
             try:
-                resp = requests.get(url, headers=self.headers, timeout=15)
+                resp = requests.get(url, headers=headers, proxies=proxy_dict, timeout=15)
                 self.last_request_time = time.time()
                 if resp.status_code == 429:
                     wait = int(resp.headers.get('Retry-After', self.min_request_interval * (attempt + 2)))
                     logger.warning(f"Rate limited — waiting {wait}s (attempt {attempt+1})")
+                    if wait > 600 and self.proxies:
+                        logger.info("Wait is too long, rotating proxy immediately...")
+                        time.sleep(5) # short wait before retry with new proxy
+                        continue
                     time.sleep(wait)
                     continue
                 resp.raise_for_status()
@@ -309,7 +338,7 @@ class GSMArenaScraper:
                     candidate = f"{base}{slug}-{i:02d}.{ext}"
                     try:
                         r = requests.head(candidate, headers={
-                            'User-Agent': self.headers['User-Agent'],
+                            'User-Agent': self._get_headers()['User-Agent'],
                             'Referer': 'https://www.gsmarena.com/',
                         }, timeout=5)
                         if r.status_code == 200:

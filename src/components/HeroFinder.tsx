@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { Wifi, MemoryStick, HardDrive, Zap, Monitor, Brain, ChevronRight, TrendingUp, Users, Search, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import _heroBanner from "@/assets/hero-banner.jpg";
 import { getDevices } from "@/lib/api";
@@ -60,7 +61,7 @@ export default function HeroFinder() {
     <section className="relative overflow-hidden">
       {/* Hero image background */}
       <div className="relative h-52 md:h-72 lg:h-80 overflow-hidden">
-        <img src={heroBanner} alt="Latest Smartphones" className="w-full h-full object-cover" />
+        <Image src={heroBanner} alt="Latest Smartphones" fill priority className="object-cover" />
         <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/55 to-transparent flex items-center">
           <div className="px-6 md:px-10 w-full">
             <p className="text-primary text-xs font-bold uppercase tracking-widest mb-2">MobilePhoneCompare 2026</p>

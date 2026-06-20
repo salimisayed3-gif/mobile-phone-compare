@@ -26,6 +26,11 @@ export async function GET(req: NextRequest) {
         battery: r.battery || "", display_size: r.display_size || "", os: r.os || "" };
     });
 
+    pool.execute(
+      "INSERT INTO search_logs (query, results) VALUES (?, ?)",
+      [q, results.length]
+    ).catch(() => {});
+
     return NextResponse.json({ results, total: results.length });
   } catch {
     return NextResponse.json({ error: "Database error" }, { status: 500 });

@@ -125,7 +125,7 @@ export const getDevices = (filters: DeviceFilters = {}) => {
 };
 
 export const getDevice = (slug: string) =>
-  req<Device>(`/api/devices/${slug}`);
+  req<Device>(`/api/devices/${encodeURIComponent(slug)}`);
 
 // ── Search ────────────────────────────────────────────────────────────────────
 

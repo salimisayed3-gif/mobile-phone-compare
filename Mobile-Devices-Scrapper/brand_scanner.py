@@ -27,7 +27,7 @@ class BrandScanner:
 
     def _make_request(self, url, headers=None):
         """Make a rate-limited request with retries"""
-        headers = headers or self.scraper.headers
+        headers = headers or self.scraper._get_headers()
         retries = 0
         
         while retries < self.max_retries:

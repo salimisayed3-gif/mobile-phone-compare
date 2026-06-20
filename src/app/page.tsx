@@ -10,6 +10,8 @@ import HeroFinder from "@/components/HeroFinder";
 import PhonesSection from "@/components/PhonesSection";
 import NewsSection from "@/components/NewsSection";
 import TopPhonesSection from "@/components/TopPhonesSection";
+import FaqSection from "@/components/FaqSection";
+import JsonLd from "@/components/JsonLd";
 import { getDevices } from "@/lib/api";
 
 const BRAND_COLORS: Record<string, string> = {
@@ -22,6 +24,53 @@ function toBgColor(brand: string) {
   const c = BRAND_COLORS[brand] || "#ff6e14";
   return c + "18";
 }
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What's the difference between 5G and 4G?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The main difference between 5G and 4G is speed and latency. 5G networks can deliver download speeds up to 100 times faster than 4G, theoretically reaching 10 Gigabits per second. Additionally, 5G offers significantly lower latency, meaning your phone communicates with servers almost instantly. While 4G is perfectly fine for basic web browsing and standard definition video, 5G is essential for seamless 4K video streaming, competitive mobile gaming, and future-proofing your smartphone investment for the next several years."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is iPhone or Android better?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Neither iPhone nor Android is objectively better; the best choice depends entirely on your needs. iPhones offer a smoother, more secure ecosystem with guaranteed software updates for 5+ years and superior video recording quality. Android phones, like those from Samsung and Google, offer vastly superior customization, cutting-edge hardware features (like folding screens), and a wider range of price points. If you value simplicity and ecosystem integration, choose iPhone. If you prefer customization and hardware variety, choose Android."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How much should I spend on a smartphone in 2026?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "You should expect to spend between $400 and $600 for a high-quality mid-range smartphone that handles daily tasks perfectly. If you are a mobile gamer, content creator, or power user, flagship phones ranging from $800 to $1,200 are worth the investment for their superior cameras, processors, and build quality. For basic calling, texting, and web browsing, budget smartphones under $300 provide excellent value without unnecessary premium features."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What smartphone specs are most important to check?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The four most important smartphone specs to check before buying are the processor, RAM, battery capacity, and display type. The processor determines overall speed, while 8GB of RAM is the minimum recommended for smooth multitasking in 2026. Look for a battery capacity of at least 4,500 mAh for true all-day battery life. Finally, prioritize an OLED or AMOLED display over LCD for significantly better color contrast and outdoor visibility."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How much RAM does a phone really need?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "In 2026, 8GB of RAM is the recommended sweet spot for a smooth, lag-free smartphone experience. This allows you to keep multiple apps open in the background, play heavy 3D games, and use split-screen features without the phone constantly reloading apps. While 4GB or 6GB is acceptable for absolute budget devices, 12GB or 16GB is only necessary for hardcore mobile gamers or professionals using their phone as a desktop replacement via Samsung DeX."
+      }
+    }
+  ]
+};
 
 type PhoneItem = { name: string; slug: string; bgColor: string; accentColor: string; image?: string };
 
@@ -53,6 +102,7 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen page-bg">
+      <JsonLd data={faqSchema} />
       <Navbar />
       <main>
         <HeroFinder />
@@ -81,6 +131,8 @@ export default function HomePage() {
             </Link>
           </div>
         </section>
+
+        <FaqSection />
       </main>
       <Footer />
     </div>

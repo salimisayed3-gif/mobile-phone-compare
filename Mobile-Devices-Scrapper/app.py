@@ -295,6 +295,13 @@ def api_scrape_brand():
             scrape_status['errors'].append(str(e))
             logger.error(f"Scrape error: {e}")
         finally:
+            scrape_status.update({'running': False, 'message': 'Syncing Database...', 'progress': 99})
+            try:
+                import subprocess
+                subprocess.run(["node", "../scripts/csv_to_sql.mjs"], cwd=os.path.dirname(__file__), check=True)
+                logger.info("Successfully synced CSV to SQLite database.")
+            except Exception as se:
+                logger.error(f"Failed to sync SQLite database: {se}")
             scrape_status.update({'running': False, 'message': 'Done', 'progress': 100})
 
     t = threading.Thread(target=_worker, daemon=True)
@@ -339,7 +346,7 @@ def proxy_image():
     try:
         import requests as _req
         resp = _req.get(img_url, headers={
-            **scraper.headers,
+            **scraper._get_headers(),
             'Referer': 'https://www.gsmarena.com/',
         }, timeout=10)
         resp.raise_for_status()
